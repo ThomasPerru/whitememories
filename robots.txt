@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /
+# Demo only; enable indexing after launch review.
