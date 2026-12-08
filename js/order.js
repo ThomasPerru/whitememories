@@ -38,6 +38,12 @@
       const end = el('div', 'cart-item-end'); end.append(el('strong', '', studio.format(product.price * item.qty))); const remove = button(`Удалить: ${product.name}`, 'remove-button', 'Удалить', () => studio.setQty(item.id, 0)); remove.dataset.cartFocus = item.id + '-remove'; end.append(remove); row.append(img, info, end); container.append(row);
     }
     const amounts = studio.totals(items);
+    const printed = items.some(item => studio.byId.get(item.id)?.category !== 'digital');
+    const digitalDelivery = form.querySelector('input[name="delivery"][value="digital"]');
+    const courierDelivery = form.querySelector('input[name="delivery"][value="courier"]');
+    digitalDelivery.disabled = printed;
+    if (printed && digitalDelivery.checked) courierDelivery.checked = true;
+    form.querySelector('[data-local-print-note]').hidden = !printed;
     document.querySelector('[data-total-digital]').textContent = studio.format(amounts.digital);
     document.querySelector('[data-auto-photo]').hidden = !amounts.autoPhoto;
     document.querySelector('[data-total-print]').textContent = studio.format(amounts.print);
@@ -81,7 +87,7 @@
   function contactIsValid(value) { return /^@[A-Za-z0-9_]{5,32}$/.test(value) || (/^[+\d\s()\-]+$/.test(value) && value.replace(/\D/g,'').length >= 7 && value.replace(/\D/g,'').length <= 15); }
   function buildPayload() {
     const data = new FormData(form);
-    return { name: String(data.get('name') || '').trim(), contact: String(data.get('contact') || '').trim(), theme: String(data.get('theme') || ''), people: data.get('people') ? Number(data.get('people')) : null, message: String(data.get('message') || '').trim(), delivery: String(data.get('delivery') || 'discuss'), localPrint: data.get('localPrint') === 'on', consent: data.get('consent') === 'on', rights: data.get('rights') === 'on', items: studio.getCart() };
+    return { name: String(data.get('name') || '').trim(), contact: String(data.get('contact') || '').trim(), theme: String(data.get('theme') || ''), people: data.get('people') ? Number(data.get('people')) : null, message: String(data.get('message') || '').trim(), delivery: String(data.get('delivery') || 'discuss'), localPrint: ['courier','discuss'].includes(data.get('delivery')), consentVersion: '2026-12-07-draft', consent: data.get('consent') === 'on', rights: data.get('rights') === 'on', items: studio.getCart() };
   }
   function draftFor(data) {
     const summary = studio.totals(data.items);
@@ -114,7 +120,7 @@
       const output = await response.json();
       if (!response.ok || output.ok !== true) throw new Error(output.message || 'Не удалось отправить заявку.');
       setResult(`Заявка №${output.orderId} отправлена. Студия свяжется с вами для согласования. Оплата не списывалась.`);
-      studio.setCart([]); form.reset(); photos.forEach(p => URL.revokeObjectURL(p.url)); photos = []; renderPhotos(); photoStatus.textContent = ''; lastPayload = lastRequestId = '';
+      studio.setCart([]); form.reset(); renderCart(); photos.forEach(p => URL.revokeObjectURL(p.url)); photos = []; renderPhotos(); photoStatus.textContent = ''; lastPayload = lastRequestId = '';
     } catch (error) { setResult(`${error.message || 'Не удалось получить подтверждение от сервера.'} Проверьте соединение и повторите отправку.`, true); }
     finally { pending = false; submit.disabled = false; submit.removeAttribute('aria-busy'); }
   });

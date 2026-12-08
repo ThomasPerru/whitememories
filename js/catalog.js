@@ -107,17 +107,17 @@
   },
   {
     "id": "poster-a3",
-    "name": "Интерьерный постер А3",
+    "name": "Фотография А3 на фотобумаге",
     "price": 500,
-    "category": "poster",
+    "category": "photo",
     "unit": "шт.",
     "image": "library"
   },
   {
     "id": "poster-a4",
-    "name": "Интерьерный постер А4",
-    "price": 400,
-    "category": "poster",
+    "name": "Фотография А4 на фотобумаге",
+    "price": 300,
+    "category": "photo",
     "unit": "шт.",
     "image": "city"
   },
@@ -152,6 +152,38 @@
     "category": "magnet",
     "unit": "шт.",
     "image": "family-hero"
+  },
+  {
+    "id": "photo-a5",
+    "name": "Фотография А5",
+    "price": 200,
+    "category": "photo",
+    "unit": "шт.",
+    "image": "spring"
+  },
+  {
+    "id": "photo-a6",
+    "name": "Фотография А6",
+    "price": 100,
+    "category": "photo",
+    "unit": "шт.",
+    "image": "spring"
+  },
+  {
+    "id": "photo-polaroid",
+    "name": "Полароид",
+    "price": 100,
+    "category": "photo",
+    "unit": "шт.",
+    "image": "spring"
+  },
+  {
+    "id": "stickers-pack",
+    "name": "Стикерпак 13–18 см, 10 шт.",
+    "price": 200,
+    "category": "stickers",
+    "unit": "набор",
+    "image": "pet"
   }
 ];
   if (typeof module === "object" && module.exports) module.exports = catalog;

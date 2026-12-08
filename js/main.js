@@ -88,6 +88,32 @@
   document.querySelectorAll('[data-product-variant]').forEach(select => {
     select.addEventListener('change', () => { const product = byId.get(select.value); if (product) { const card = select.closest('.product-card'); card.querySelector('[data-product-price]').textContent = format(product.price + byId.get('digital-1').price); } });
   });
+  // Photo configurator: physical dimensions are relevant only when printing.
+  document.querySelectorAll('[data-photo-config]').forEach(config => {
+    const mode = () => config.querySelector('input[name="photo-mode"]:checked').value;
+    const options = config.querySelector('[data-photo-options]');
+    const select = config.querySelector('[data-photo-format]');
+    const quantity = config.querySelector('[data-photo-qty]');
+    const qty = () => Math.min(MAX_QTY, Math.max(1, Math.trunc(Number(quantity.value) || 1)));
+    function update() {
+      const printed = mode() === 'print'; const product = byId.get(select.value);
+      const print = printed ? product.price * qty() : 0;
+      options.hidden = !printed;
+      config.querySelector('[data-photo-cost-row]').hidden = !printed;
+      config.querySelector('[data-photo-cost]').textContent = format(print);
+      config.querySelector('[data-photo-total]').textContent = format(byId.get('digital-1').price + print);
+      config.querySelector('[data-photo-note]').textContent = printed ? 'Цена одного нового кадра и выбранных отпечатков. В общей корзине уже выбранный кадр не оплачивается повторно. Рамка и доставка отдельно; только Новосибирск.' : 'Готовый файл высокого разрешения для самостоятельной печати. Цена за один новый тематический кадр.';
+    }
+    config.addEventListener('change', () => { quantity.value=String(qty()); update(); });
+    quantity.addEventListener('input',update);
+    config.querySelector('[data-photo-add]').addEventListener('click', () => {
+      if(mode()==='digital') { add('digital-1'); return; }
+      const product = byId.get(select.value); const old = getCart().find(item=>item.id===product.id)?.qty || 0;
+      if(old+qty()>MAX_QTY) { toast('Максимум 20 единиц одного товара. Больший тираж обсудим отдельно.'); return; }
+      setQty(product.id,old+qty()); toast(`${product.name} × ${qty()} — в корзине`);
+    });
+    update();
+  });
   const filterGroup = document.querySelector('[data-filter-group="products"]');
   if (filterGroup) {
     const buttons = [...filterGroup.querySelectorAll('[data-filter]')];
